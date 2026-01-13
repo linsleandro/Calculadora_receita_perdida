@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Receita Perdida - Leandro Lins</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header .emoji {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 193, 7, 0.4);
+        }
+
+        .resultado {
+            display: none;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .resultado-valor {
+            text-align: center;
+            background: linear-gradient(135deg, #FF3D00 0%, #FF6F00 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .resultado-valor h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .resultado-valor .valor {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .resultado-valor .subtitulo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .detalhes {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detalhes h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .detalhes-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .detalhes-item:last-child {
+            border-bottom: none;
+        }
+
+        .destaque {
+            background: linear-gradient(135deg, #00E676 0%, #00C853 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .destaque h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .sequencias {
+            margin-top: 20px;
+        }
+
+        .sequencia-item {
+            background: white;
+            color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sequencia-item strong {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .sequencia-item span {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .cta-box h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .cta-box .preco {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .cta-box ul {
+            text-align: left;
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .cta-box ul li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .cta-box ul li:before {
+            content: "✅";
+            position: absolute;
+            left: 0;
+        }
+
+        .btn-cta {
+            background: linear-gradient(135deg, #FF3D00 0%, #FF6F00 100%);
+            font-size: 20px;
+            padding: 20px;
+            margin-top: 10px;
+        }
+
+        .garantia {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .resultado-valor .valor {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- FORMULÁRIO -->
+        <div id="formulario">
+            <div class="header">
+                <span class="emoji">🔓</span>
+                <h1>DESCUBRA QUANTO VOCÊ TEM PARADO</h1>
+                <p>Responda 4 perguntas simples (leva 30 segundos)</p>
+            </div>
+
+            <form id="calcForm">
+                <div class="form-group">
+                    <label>📊 Quantos clientes você tem hoje?</label>
+                    <input type="number" id="totalClientes" placeholder="Ex: 150" required min="1">
+                </div>
+
+                <div class="form-group">
+                    <label>💰 Qual seu ticket médio (valor médio de venda)?</label>
+                    <input type="number" id="ticketMedio" placeholder="Ex: 300" required min="1">
+                </div>
+
+                <div class="form-group">
+                    <label>⏰ Qual % está inativo? (não compra há 3+ meses)</label>
+                    <select id="percInativo" required>
+                        <option value="">Selecione...</option>
+                        <option value="20">20% - Poucos inativos</option>
+                        <option value="30">30% - Alguns inativos</option>
+                        <option value="40">40% - Muitos inativos</option>
+                        <option value="50">50% - Metade inativos</option>
+                        <option value="60">60% - Maioria inativos</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>👤 Seu nome:</label>
+                    <input type="text" id="nome" placeholder="Digite seu nome" required>
+                </div>
+
+                <div class="form-group">
+                    <label>📧 Seu melhor e-mail:</label>
+                    <input type="email" id="email" placeholder="seu@email.com" required>
+                </div>
+
+                <button type="submit" class="btn">
+                    🔥 CALCULAR MEU DINHEIRO PARADO
+                </button>
+            </form>
+        </div>
+
+        <!-- RESULTADO -->
+        <div id="resultado" class="resultado">
+            <div class="resultado-valor">
+                <h2><span id="nomeResultado">LEANDRO</span>, VOCÊ TEM:</h2>
+                <div class="valor" id="valorParado">R$ 18.000,00</div>
+                <div class="subtitulo">PARADOS</div>
+            </div>
+
+            <div class="detalhes">
+                <h3>📊 SEU CENÁRIO ATUAL:</h3>
+                <div class="detalhes-item">
+                    <span>Clientes totais:</span>
+                    <strong id="detTotalClientes">150</strong>
+                </div>
+                <div class="detalhes-item">
+                    <span>Clientes inativos:</span>
+                    <strong id="detClientesInativos">60 (40%)</strong>
+                </div>
+                <div class="detalhes-item">
+                    <span>Ticket médio:</span>
+                    <strong id="detTicketMedio">R$ 300,00</strong>
+                </div>
+            </div>
+
+            <div class="destaque">
+                <h3>💡 COM AS 5 SEQUÊNCIAS CERTAS:</h3>
+                <div class="detalhes-item" style="border-color: rgba(255,255,255,0.3); color: white;">
+                    <span>Clientes que voltam (35%):</span>
+                    <strong id="clientesVoltam">21</strong>
+                </div>
+                <div class="detalhes-item" style="border-color: rgba(255,255,255,0.3); color: white;">
+                    <span>Você recupera:</span>
+                    <strong id="valorRecupera">R$ 6.300</strong>
+                </div>
+                <div class="detalhes-item" style="border-color: rgba(255,255,255,0.3); color: white;">
+                    <span>ROI:</span>
+                    <strong id="roi">9.403%</strong>
+                </div>
+                <div class="detalhes-item" style="border-bottom: none; color: white;">
+                    <span>Tempo de resultado:</span>
+                    <strong>7-21 dias</strong>
+                </div>
+
+                <div class="sequencias">
+                    <div class="sequencia-item">
+                        <strong>1️⃣ "OI, SUMIDO"</strong>
+                        <span id="seq1"></span>
+                    </div>
+                    <div class="sequencia-item">
+                        <strong>2️⃣ "PROBLEMA RESOLVIDO"</strong>
+                        <span id="seq2"></span>
+                    </div>
+                    <div class="sequencia-item">
+                        <strong>3️⃣ "UPGRADE"</strong>
+                        <span id="seq3"></span>
+                    </div>
+                    <div class="sequencia-item">
+                        <strong>4️⃣ "VIP PARADO"</strong>
+                        <span id="seq4"></span>
+                    </div>
+                    <div class="sequencia-item">
+                        <strong>5️⃣ "ÚLTIMA CHANCE"</strong>
+                        <span id="seq5"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cta-box">
+                <h3>⚡ ESSAS 5 SEQUÊNCIAS PRONTAS CUSTAM APENAS:</h3>
+                <div class="preco">R$ 67</div>
+                
+                <ul>
+                    <li>Mensagens prontas para copiar/colar</li>
+                    <li>5 sequências completas (15 mensagens)</li>
+                    <li>Resultados em até 21 dias</li>
+                    <li>Suporte no grupo VIP WhatsApp (7 dias)</li>
+                    <li>Garantia incondicional de 7 dias</li>
+                </ul>
+
+                <div style="margin: 20px 0; padding: 15px; background: rgba(255,255,255,0.2); border-radius: 10px;">
+                    <div style="font-size: 16px; margin-bottom: 5px;">💰 Investimento: <strong>R$ 67</strong></div>
+                    <div style="font-size: 16px; margin-bottom: 5px;">💸 Retorno: <strong id="retornoCTA">R$ 6.300</strong></div>
+                    <div style="font-size: 18px;"><strong>📈 ROI: <span id="roiCTA">9.403%</span></strong></div>
+                </div>
+
+                <button class="btn btn-cta" onclick="irParaHotmart()">
+                    🎁 QUERO AS 5 SEQUÊNCIAS AGORA
+                </button>
+                
+                <p class="garantia">↓ Garantia incondicional de 7 dias ↓</p>
+            </div>
+
+            <p style="text-align: center; color: #999; font-size: 13px; margin-top: 20px;">
+                Ao clicar, você será direcionado para nossa página segura de pagamento
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Configurações
+        const TAXA_REATIVACAO = 0.35; // 35%
+        const LINK_HOTMART = 'https://go.hotmart.com/G103269420T';
+
+        // Função de cálculo
+        document.getElementById('calcForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Captura valores
+            const nome = document.getElementById('nome').value;
+            const email = document.getElementById('email').value;
+            const totalClientes = parseInt(document.getElementById('totalClientes').value);
+            const ticketMedio = parseFloat(document.getElementById('ticketMedio').value);
+            const percInativo = parseInt(document.getElementById('percInativo').value);
+
+            // Cálculos
+            const clientesInativos = Math.ceil(totalClientes * (percInativo / 100));
+            const receitaParada = clientesInativos * ticketMedio;
+            const clientesReativados = Math.ceil(clientesInativos * TAXA_REATIVACAO);
+            const receitaRecuperada = clientesReativados * ticketMedio;
+            const roi = ((receitaRecuperada - 67) / 67 * 100).toFixed(0);
+
+            // Distribuição por sequência
+            const seq1Clientes = Math.ceil(clientesInativos * 0.45);
+            const seq2Clientes = Math.ceil(clientesInativos * 0.25);
+            const seq3Clientes = Math.ceil(clientesInativos * 0.15);
+            const seq4Clientes = Math.ceil(clientesInativos * 0.10);
+            const seq5Clientes = Math.ceil(clientesInativos * 0.05);
+
+            const seq1Valor = seq1Clientes * ticketMedio;
+            const seq2Valor = seq2Clientes * ticketMedio;
+            const seq3Valor = seq3Clientes * ticketMedio;
+            const seq4Valor = seq4Clientes * ticketMedio;
+            const seq5Valor = seq5Clientes * ticketMedio;
+
+            // Atualiza interface
+            document.getElementById('nomeResultado').textContent = nome.toUpperCase();
+            document.getElementById('valorParado').textContent = formatarMoeda(receitaParada);
+            
+            document.getElementById('detTotalClientes').textContent = totalClientes;
+            document.getElementById('detClientesInativos').textContent = `${clientesInativos} (${percInativo}%)`;
+            document.getElementById('detTicketMedio').textContent = formatarMoeda(ticketMedio);
+
+            document.getElementById('clientesVoltam').textContent = clientesReativados;
+            document.getElementById('valorRecupera').textContent = formatarMoeda(receitaRecuperada);
+            document.getElementById('roi').textContent = `${roi}%`;
+
+            document.getElementById('seq1').textContent = `${seq1Clientes} clientes → ${formatarMoeda(seq1Valor)}`;
+            document.getElementById('seq2').textContent = `${seq2Clientes} clientes → ${formatarMoeda(seq2Valor)}`;
+            document.getElementById('seq3').textContent = `${seq3Clientes} clientes → ${formatarMoeda(seq3Valor)}`;
+            document.getElementById('seq4').textContent = `${seq4Clientes} clientes → ${formatarMoeda(seq4Valor)}`;
+            document.getElementById('seq5').textContent = `${seq5Clientes} clientes → ${formatarMoeda(seq5Valor)}`;
+
+            document.getElementById('retornoCTA').textContent = formatarMoeda(receitaRecuperada);
+            document.getElementById('roiCTA').textContent = `${roi}%`;
+
+            // Troca telas
+            document.getElementById('formulario').style.display = 'none';
+            document.getElementById('resultado').style.display = 'block';
+
+            // Scroll para o topo
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Envia dados para seu e-mail (opcional - via FormSubmit ou similar)
+            enviarLead(nome, email, totalClientes, ticketMedio, percInativo, receitaParada);
+        });
+
+        // Função auxiliar de formatação
+        function formatarMoeda(valor) {
+            return 'R$ ' + valor.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        // Redireciona para Hotmart
+        function irParaHotmart() {
+            window.open(LINK_HOTMART, '_blank');
+        }
+
+        // Envia lead (opcional - configure com seu serviço)
+        function enviarLead(nome, email, clientes, ticket, percInativo, valorParado) {
+            // Você pode integrar com:
+            // 1. FormSubmit.co (grátis)
+            // 2. Google Sheets via Apps Script
+            // 3. Webhook do RD Station/ActiveCampaign
+            
+            console.log('Lead capturado:', {
+                nome,
+                email,
+                clientes,
+                ticket,
+                percInativo,
+                valorParado
+            });
+
+            // Exemplo com FormSubmit (descomente para usar):
+            // fetch('https://formsubmit.co/ajax/SEU_EMAIL@gmail.com', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify({
+            //         nome, email, clientes, ticket, percInativo, valorParado
+            //     })
+            // });
+        }
+    </script>
+</body>
+</html>

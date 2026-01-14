@@ -475,8 +475,8 @@
             // Scroll para o topo
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
-            // Envia dados para seu e-mail (opcional - via FormSubmit ou similar)
-            enviarLead(nome, email, totalClientes, ticketMedio, percInativo, receitaParada);
+            // Envia lead via FormSubmit
+            enviarLead(nome, email, totalClientes, ticketMedio, percInativo, receitaParada, clientesInativos, receitaRecuperada, roi);
         });
 
         // Função auxiliar de formatação
@@ -489,30 +489,36 @@
             window.open(LINK_HOTMART, '_blank');
         }
 
-        // Envia lead (opcional - configure com seu serviço)
-        function enviarLead(nome, email, clientes, ticket, percInativo, valorParado) {
-            // Você pode integrar com:
-            // 1. FormSubmit.co (grátis)
-            // 2. Google Sheets via Apps Script
-            // 3. Webhook do RD Station/ActiveCampaign
-            
-            console.log('Lead capturado:', {
-                nome,
-                email,
-                clientes,
-                ticket,
-                percInativo,
-                valorParado
+        // Envia lead via FormSubmit.co - ATIVADO
+        function enviarLead(nome, email, clientes, ticket, percInativo, valorParado, clientesInativos, receitaRecuperada, roi) {
+            fetch('https://formsubmit.co/ajax/leandro@otimaconsultoria.com.br', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: nome,
+                    email: email,
+                    clientes_totais: clientes,
+                    ticket_medio: 'R$ ' + ticket.toFixed(2),
+                    percentual_inativos: percInativo + '%',
+                    clientes_inativos: clientesInativos,
+                    receita_parada: 'R$ ' + valorParado.toFixed(2),
+                    receita_recuperavel: 'R$ ' + receitaRecuperada.toFixed(2),
+                    roi_estimado: roi + '%',
+                    _subject: "🔥 Novo Lead - Calculadora Receita Perdida",
+                    _template: "table",
+                    _captcha: "false"
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('✅ Lead enviado com sucesso para leandro@otimaconsultoria.com.br', data);
+            })
+            .catch(error => {
+                console.error('❌ Erro ao enviar lead:', error);
             });
-
-             Exemplo com FormSubmit (descomente para usar):
-            // fetch('https://formsubmit.co/ajax/leandro@otimaconsultoria.com.br', {
-            //     method: 'POST',
-            //     headers: { 'Content-Type': 'application/json' },
-            //     body: JSON.stringify({
-            //         nome, email, clientes, ticket, percInativo, valorParado
-            //     })
-            // });
         }
     </script>
 </body>
